@@ -18,6 +18,22 @@ Data-Juicer是一套针对LLM的开源的、一站式的、灵活可扩展的数
 
 一方面，您可以在`configs/config_all.yaml`文件中找到所有配置参数的列表以及其对应的含义。另一方面，对于某个算子（Operator, OP）来说，您可以在[API Reference](https://alibaba.github.io/data-juicer/)文档中或者对应OP的源码中找到详细的注释文档。
 
+## 安装相关
+#### 1. 按默认安装方式`pip install -v -e .`或者最小依赖方式`pip install -v -e .[mini]`安装完成后，在处理过程中出现WARNING信息：“This OP [xxx] is unavailable due to importing third-party requirements of this OP failure: [yyy]. You can either run 'pip install -v -e .[sci]' to install all requirements for all OPs, or run 'pip install yyy' with library version specified by 'environments/science_requires.txt' to install libraries required by this OP. Data processing will skip this OP later.”，处理过程自动跳过了某个算子，我该怎么做才能使用这个OP呢？
+
+在这一个[commit](https://github.com/alibaba/data-juicer/commit/8249b98726d4d61d8100e4197e7be2f22208ae20)之后，Data-Juicer将部分OP依赖的过大（如torch）、平台兼容性较差（如kenlm、simhash-py）以及某些OP特有的第三方依赖库放到了sci依赖选项中。在安装时，如果您使用`pip install -v -e .`或者`pip install -v -e .[mini]`安装，则不会安装sci依赖选项中的依赖，因此部分OP的依赖不会预先安装，可能会不可用，但不会影响正常的Data-Juicer功能以及其他简单OP的使用。
+
+如您需要恢复上述WARNING中跳过的OP的使用，一方面，您可以按照WARNING信息中提供的`pip install yyy`语句专门为该算子安装其所需的依赖，这样你可以最小化、细粒度管理你所需的第三方依赖；另一方面，您也可以运行`pip install -v -e .[sci]`为所有OP安装它们所需的第三方依赖，但可能一次性安装很多很大的第三方依赖。安装成功后，再次运行即可使用该算子。
+
+#### 2. 安装依赖库simhash-py时，安装/编译失败，我该如何处理？
+
+原始simhash-py依赖库对Python版本有较强依赖，目前它只能支持Python 3.8及以下版本。因此您可以：
+- 创建一个新的conda环境，指定Python版本为3.8或以下，然后在次环境中尝试安装simhash-py库
+- 或者您也可以从我们修改的[simhash-py](https://github.com/hylcool/simhash-py)版本进行安装，经简单验证它可以支持Python 3.9及以上版本
+- 或者如果您不需要用到document_simhash_deduplicator算子，那可以跳过此依赖的安装，在最新版本Data-Juicer中不会影响其他功能的正常使用
+
+我们之后会尝试逐渐通过替换或者额外开发的方式逐渐取代这些平台兼容性较差的依赖库，但这会是一个长期且复杂的过程。
+
 ## 处理配置相关
 #### 1. 如何使用多进程并行处理？
 
